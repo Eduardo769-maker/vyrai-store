@@ -1,0 +1,30 @@
+'use client';
+import { useMemo, useState } from "react";
+
+const products = [
+ {id:1,name:"Headset X",category:"Áudio",price:299.90,description:"Som imersivo para jogos, música e chamadas.",tag:"DESTAQUE",symbol:"🎧"},
+ {id:2,name:"Phone Z",category:"Celulares",price:1899.90,description:"Um smartphone para acompanhar sua rotina.",tag:"NOVO",symbol:"📱"},
+ {id:3,name:"Keyboard Pro",category:"Acessórios",price:349.90,description:"Teclado mecânico para seu espaço de jogo.",tag:"POPULAR",symbol:"⌨️"},
+ {id:4,name:"Book Ultra",category:"Computadores",price:4299.90,description:"Notebook para produtividade e criação.",tag:"PREMIUM",symbol:"💻"}
+];
+const money = (n:number) => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+export default function Home(){
+ const [category,setCategory]=useState("Todos");
+ const [search,setSearch]=useState("");
+ const [cart,setCart]=useState<number[]>([]);
+ const [assistant,setAssistant]=useState(false);
+ const [question,setQuestion]=useState("");
+ const [answer,setAnswer]=useState("Olá! Sou a VYRAI AI. Posso ajudar a comparar os produtos deste catálogo demonstrativo.");
+ const visible=useMemo(()=>products.filter(p=>(category==="Todos"||p.category===category)&&(`${p.name} ${p.description}`.toLowerCase().includes(search.toLowerCase()))),[category,search]);
+ function ask(){setAnswer("Neste protótipo posso apresentar as opções do catálogo. Para recomendações personalizadas, a VYRAI AI será conectada ao catálogo real numa próxima etapa.");setQuestion("");}
+ return <main>
+  <header className="nav wrap"><a className="brand" href="#"><span className="brand-mark">V</span> VYRAI</a><nav><a href="#catalogo">Produtos</a><a href="#sobre">Sobre</a></nav><button className="cart" onClick={()=>document.getElementById("cart")?.scrollIntoView({behavior:"smooth"})}>Sacola <b>{cart.length}</b></button></header>
+  <section className="hero wrap"><div className="hero-copy"><span className="eyebrow">TECNOLOGIA • ESCOLHAS INTELIGENTES</span><h1>O futuro das suas compras <em>começa aqui.</em></h1><p>Descubra tecnologia, compare opções e encontre o que combina com você.</p><div className="hero-actions"><a className="primary" href="#catalogo">Explorar produtos <span>↗</span></a><button className="secondary" onClick={()=>setAssistant(true)}>✦ Conversar com a VYRAI AI</button></div><small>Catálogo de demonstração — produtos e preços ilustrativos.</small></div><div className="hero-art"><div className="orb orb1"/><div className="orb orb2"/><div className="hero-device">V<span>Y</span></div><div className="float-card">✦ <b>Compre com inteligência.</b></div></div></section>
+  <section className="trust wrap"><div><b>✦ Curadoria tech</b><span>Produtos selecionados</span></div><div><b>⌕ Comparação fácil</b><span>Escolhas mais claras</span></div><div><b>◈ Experiência simples</b><span>Do celular ao computador</span></div></section>
+  <section id="catalogo" className="catalog wrap"><div className="section-head"><div><span className="eyebrow">NOSSO CATÁLOGO</span><h2>Tecnologia em destaque.</h2></div><label className="search">⌕ <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar produto"/></label></div><div className="filters">{["Todos","Áudio","Celulares","Acessórios","Computadores"].map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div><div className="products">{visible.map(p=><article className="product" key={p.id}><div className="product-art"><span className="tag">{p.tag}</span><span className="product-symbol">{p.symbol}</span><span className="art-glow"/></div><div className="product-info"><span className="category">{p.category}</span><h3>VYRAI {p.name}</h3><p>{p.description}</p><div className="buy-row"><b>{money(p.price)}</b><button aria-label={"Adicionar "+p.name} onClick={()=>setCart(old=>[...old,p.id])}>＋</button></div></div></article>)}</div>{visible.length===0&&<p className="empty">Nenhum produto encontrado. Tente outra busca.</p>}</section>
+  <section className="ai-banner wrap"><div><span className="eyebrow">SUA COMPANHEIRA DE COMPRAS</span><h2>Uma escolha melhor começa com uma boa pergunta.</h2><p>A VYRAI AI foi pensada para ajudar você a entender e comparar produtos do catálogo.</p><button className="primary" onClick={()=>setAssistant(true)}>Conhecer a VYRAI AI ↗</button></div><div className="ai-orb">✦</div></section>
+  <section id="cart" className="cart-section wrap"><div><span className="eyebrow">SUA SACOLA</span><h2>Seus itens.</h2></div><div className="cart-box">{cart.length===0?<p>Sua sacola está vazia. Explore o catálogo para adicionar produtos.</p>:<><ul>{cart.map((id,i)=>{const p=products.find(x=>x.id===id)!;return <li key={i}><span>{p.symbol} VYRAI {p.name}</span><b>{money(p.price)}</b><button onClick={()=>setCart(old=>old.filter((_,j)=>j!==i))}>Remover</button></li>})}</ul><div className="total"><span>Total demonstrativo</span><b>{money(cart.reduce((sum,id)=>sum+products.find(p=>p.id===id)!.price,0))}</b></div><p className="note">Ainda não há checkout nem pagamento habilitado.</p></>}</div></section>
+  <footer id="sobre" className="footer"><div className="wrap footer-inner"><a className="brand" href="#"><span className="brand-mark">V</span> VYRAI</a><p>Compre com inteligência.</p><small>© 2026 VYRAI. Projeto em desenvolvimento.</small></div></footer>
+  {assistant&&<div className="modal-backdrop" onClick={()=>setAssistant(false)}><section className="assistant" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setAssistant(false)}>×</button><span className="eyebrow">✦ ASSISTENTE VYRAI</span><h2>Como posso ajudar?</h2><div className="bubble">{answer}</div><form onSubmit={e=>{e.preventDefault();ask()}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ex.: qual produto é para jogos?"/><button className="primary">Enviar</button></form><small>Assistente demonstrativo. Ainda não conectado a um modelo de IA.</small></section></div>}
+ </main>;
+}
